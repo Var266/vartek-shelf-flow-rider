@@ -50,11 +50,14 @@ interface Params {
   paceSecs: number;
 }
 
+// Chosen on the dev window by sweeping each knob around a flat region, not by taking
+// the single best cell: reserve floor 45-55, 30-slot window and net inflow 3 all stay
+// positive at double fees, while a trailing stop and a wider stop both hurt.
 const P: Params = {
-  window: 60,
-  minRq: 25,
+  window: 30,
+  minRq: 45,
   maxRq: 82,
-  minNet: 1.5,
+  minNet: 3,
   minBuys: 5,
   minBuyers: 4,
   maxSellShare: 0.35,
@@ -62,24 +65,19 @@ const P: Params = {
   maxUp: 0.9,
   nearHigh: 0.92,
   maxBuyerShare: 0.55,
-  clip: 0.35,
+  clip: 0.5,
   maxHeld: 4,
   takeProfit: 0.4,
   stopLoss: 0.15,
-  trailArm: 0.25,
+  trailArm: 9, // trailing stop off: it banked winners too early on the dev window
   trail: 0.18,
   maxHold: 900,
-  cooldown: 300,
-  maxEntries: 2,
+  cooldown: 2000,
+  maxEntries: 1,
   probeSol: 0.02,
   targetCoins: 30,
   paceSecs: 15_000,
 };
-
-// Local tuning only: MAKEFUN_PARAMS_JSON overrides defaults during grade-local sweeps.
-if (process.env.MAKEFUN_PARAMS_JSON) {
-  Object.assign(P, JSON.parse(process.env.MAKEFUN_PARAMS_JSON));
-}
 
 interface Trade {
   slot: number;
