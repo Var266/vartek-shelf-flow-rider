@@ -103,6 +103,8 @@ interface Held {
   peak: number;
   exiting: boolean;
   probe: boolean;
+  invested: number;
+  lastBuyPrice: number;
 }
 
 type Order =
@@ -299,7 +301,14 @@ function onBatch(batch: any): Order[] {
         max_slippage_bps: 1500,
       });
       cash -= amount + txFeeSol;
-      held.set(mint, { opened: now, peak: 0, exiting: false, probe: false });
+      held.set(mint, {
+        opened: now,
+        peak: 0,
+        exiting: false,
+        probe: false,
+        invested: amount,
+        lastBuyPrice: c.vt > 0 ? c.vq / c.vt : 0,
+      });
       c.entries++;
       slotsLeft--;
     }
@@ -323,7 +332,7 @@ function onBatch(batch: any): Order[] {
           max_slippage_bps: 1500,
         });
         cash -= P.probeSol + txFeeSol;
-        held.set(mint, { opened: now, peak: 0, exiting: false, probe: true });
+        held.set(mint, { opened: now, peak: 0, exiting: false, probe: true, invested: P.probeSol, lastBuyPrice: 0 });
         break;
       }
     }
